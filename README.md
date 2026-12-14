@@ -561,3 +561,50 @@ O projeto Raízes do Nordeste foi desenvolvido no contexto de um Projeto Multidi
 - Controle de versão.
 
 O sistema tem finalidade educacional e demonstrativa.
+
+
+## Coleção de testes Postman
+
+O projeto disponibiliza o arquivo `Raizes_do_Nordeste.postman_collection.json`, contendo dez cenários de validação funcional da API REST.
+
+### Instruções de execução
+
+1. Iniciar o PostgreSQL e a API com Uvicorn.
+2. Importar a coleção JSON no Postman.
+3. Criar um ambiente local com as variáveis `email`, `senha` e `token`.
+4. Preencher as credenciais de um administrador cadastrado e deixar o token inicialmente vazio.
+5. Selecionar o ambiente criado.
+6. Executar a coleção pelo Collection Runner, utilizando uma iteração.
+
+O token JWT é obtido automaticamente após o login válido. A execução pressupõe a existência dos dados de demonstração e cria um novo pedido PICKUP.
+
+### Resultados obtidos
+
+| Cenário | HTTP esperado | Resultado |
+|---|---|---|
+| Diagnóstico da API | 200 | Aprovado |
+| Login válido | 200 | Aprovado |
+| Listagem de produtos | 200 | Aprovado |
+| Consulta de estoque | 200 | Aprovado |
+| Criação de pedido PICKUP | 201 | Aprovado |
+| Filtragem de pedidos PICKUP | 200 | Aprovado |
+| Login inválido | 401 | Aprovado |
+| Consulta sem token | 401 | Aprovado |
+| Pedido inexistente | 404 | Aprovado |
+| Canal inválido | 422 | Aprovado |
+
+### Resumo da execução
+
+- Data: 14/12/2026.
+- Cenários positivos: 6.
+- Cenários negativos: 4.
+- Total de cenários: 10.
+- Verificações automáticas: 16.
+- Verificações aprovadas: 16.
+- Falhas: 0.
+- Erros: 0.
+- Taxa de aprovação: 100%.
+- Duração total: 1,807 segundos.
+- Tempo médio de resposta: 43 milissegundos.
+
+A coleção foi validada em ambiente local, utilizando a API integrada ao PostgreSQL. Senhas reais e tokens de autenticação não devem ser publicados no repositório.
