@@ -1,504 +1,175 @@
 
 # Segurança da Informação e LGPD
 
-## Raízes do Nordeste
+## Projeto Raízes do Nordeste
 
 ## 1. Introdução
 
-O sistema Raízes do Nordeste foi desenvolvido considerando
-requisitos de segurança da informação, proteção de dados
-pessoais, controle de acesso e rastreabilidade das operações.
+Durante o desenvolvimento do sistema Raízes do Nordeste,
+foram consideradas medidas de segurança para proteger os
+dados dos clientes e usuários, controlar o acesso às
+funcionalidades e registrar as operações realizadas.
 
-Este documento apresenta os mecanismos implementados no
-back-end e as medidas recomendadas para adequação à Lei
-Geral de Proteção de Dados Pessoais (LGPD), Lei Federal
-nº 13.709/2018.
+A Lei Geral de Proteção de Dados Pessoais (LGPD),
+Lei nº 13.709/2018, foi utilizada como referência para
+a definição dessas medidas e das propostas de melhoria
+relacionadas à proteção de dados.
 
-O projeto possui finalidade acadêmica e não representa
-uma certificação de conformidade integral com a LGPD.
+## 2. Dados pessoais e finalidade
 
-## 2. Identificação dos dados pessoais
+O sistema armazena apenas os dados necessários para
+as funcionalidades previstas no projeto.
 
-O sistema realiza o tratamento de dados pessoais necessários
-ao cadastro de clientes, à identificação dos usuários e
-à execução das operações comerciais.
-
-| Titular | Dados armazenados | Finalidade |
-|---|---|---|
-| Cliente | Nome, e-mail e telefone | Identificação e cadastro |
-| Cliente | Data de cadastro e status | Gestão cadastral |
-| Usuário | Nome e e-mail | Identificação e autenticação |
-| Usuário | Hash da senha | Segurança da autenticação |
-| Usuário | Perfil e unidade | Controle de acesso |
-| Usuário | Data de cadastro e status | Gestão de usuários |
-| Cliente | Histórico de pedidos | Gestão das operações comerciais |
-| Usuário | Registros de auditoria | Segurança e rastreabilidade |
-
-O sistema não exige o fornecimento de CPF, RG, endereço
-residencial do cliente ou dados biométricos.
-
-Não existe integração com instituições financeiras.
-
-Os pagamentos são simulados e não exigem o armazenamento
-de números de cartões, códigos de segurança ou credenciais
-bancárias.
-
-## 3. Princípios da LGPD
-
-O projeto considera os princípios previstos no artigo 6º
-da Lei nº 13.709/2018.
-
-| Princípio | Aplicação no projeto |
+| Dados | Finalidade |
 |---|---|
-| Finalidade | Utilização dos dados para cadastro, atendimento e operações comerciais. |
-| Adequação | Tratamento compatível com as funcionalidades do sistema. |
-| Necessidade | Coleta limitada aos dados necessários para as operações previstas. |
-| Livre acesso | Previsão de procedimentos para consulta dos dados pelo titular. |
-| Qualidade dos dados | Validação dos dados recebidos pela API. |
-| Transparência | Documentação das finalidades e dos mecanismos de tratamento. |
-| Segurança | Autenticação, hash de senhas e controle de acesso. |
-| Prevenção | Validação de entradas e aplicação de regras de negócio. |
-| Não discriminação | Ausência de critérios discriminatórios nas funcionalidades implementadas. |
-| Responsabilização e prestação de contas | Documentação técnica e registro de auditoria. |
+| Nome, e-mail e telefone do cliente | Cadastro e identificação do cliente |
+| Nome e e-mail do usuário | Identificação e autenticação |
+| Hash da senha | Proteção das credenciais |
+| Perfil e unidade do usuário | Controle de acesso |
+| Histórico de pedidos | Controle das operações comerciais |
+| Registros de auditoria | Identificação das operações realizadas |
 
-Os princípios que dependem de procedimentos organizacionais
-deverão ser complementados antes de uma eventual implantação
-em ambiente de produção.
+O sistema não solicita CPF, RG ou dados bancários.
 
-## 4. Bases legais para o tratamento
+Como o pagamento é simulado, não existe armazenamento
+de números de cartões ou integração com instituições
+financeiras.
 
-Em uma eventual utilização comercial do sistema, as bases
-legais deverão ser definidas pelo controlador dos dados,
-considerando as finalidades de cada tratamento.
+Essa abordagem considera principalmente os princípios
+de finalidade, necessidade, segurança e prevenção
+previstos no artigo 6º da LGPD.
 
-São consideradas possíveis bases legais:
+Em uma utilização comercial, a execução de contrato
+e o cumprimento de obrigações legais poderão ser
+utilizados como bases legais, dependendo da finalidade
+do tratamento dos dados.
 
-- Execução de contrato ou procedimentos preliminares
-  relacionados a contrato, conforme artigo 7º, inciso V.
-- Cumprimento de obrigação legal ou regulatória,
-  conforme artigo 7º, inciso II.
-- Legítimo interesse, quando aplicável e devidamente
-  fundamentado, conforme artigo 7º, inciso IX.
-- Consentimento do titular, quando necessário,
-  conforme artigo 7º, inciso I.
+## 3. Medidas de segurança implementadas
 
-O consentimento não deve ser utilizado indiscriminadamente
-como fundamento para todas as operações.
+### 3.1. Autenticação e senhas
 
-A definição definitiva das bases legais depende do contexto
-real de utilização do sistema.
+Para proteger o acesso ao sistema, foi utilizada
+a autenticação por JWT (JSON Web Token).
 
-## 5. Autenticação e proteção de senhas
+Após realizar o login com credenciais válidas, o usuário
+recebe um token com prazo de expiração, que deve ser
+enviado nas requisições aos endpoints protegidos.
 
-### 5.1. Autenticação JWT
+As senhas são armazenadas utilizando hash, por meio
+da biblioteca pwdlib, evitando seu armazenamento
+em texto puro.
 
-O sistema utiliza JSON Web Token (JWT) como mecanismo
-de autenticação das requisições protegidas.
+### 3.2. Controle de acesso
 
-O processo contempla:
+Foram definidos dois perfis de acesso:
 
-1. Recebimento das credenciais de autenticação.
-2. Consulta do usuário cadastrado.
-3. Verificação da senha.
-4. Verificação do status do usuário.
-5. Geração do token de acesso.
-6. Validação do token nas requisições protegidas.
-7. Verificação das permissões do usuário.
+- ADMIN: possui acesso às funcionalidades administrativas
+  e operacionais.
+- OPERADOR: possui acesso às funcionalidades operacionais,
+  como cadastro de clientes, consulta de produtos,
+  criação de pedidos e pagamentos.
 
-Os tokens possuem prazo de expiração.
+O cadastro de produtos, as entradas de estoque e a
+consulta de auditoria são restritos ao administrador.
 
-As requisições autenticadas utilizam o cabeçalho HTTP:
+### 3.3. Proteção das configurações
 
-    Authorization: Bearer <token>
+As credenciais do banco de dados e a chave secreta
+do JWT são configuradas por meio de variáveis de ambiente.
 
-A chave utilizada na assinatura dos tokens é configurada
-por meio de variável de ambiente.
+O arquivo .env foi incluído no .gitignore para evitar
+que informações sensíveis sejam enviadas ao repositório.
 
-O JWT utilizado para autenticação não deve ser considerado
-um mecanismo de criptografia dos dados pessoais.
+Também foi disponibilizado o arquivo .env.example
+para auxiliar na configuração do ambiente.
 
-### 5.2. Armazenamento de senhas
+### 3.4. Integridade dos dados
 
-As senhas dos usuários são armazenadas por meio de hash,
-utilizando a biblioteca pwdlib.
+O PostgreSQL utiliza chaves primárias, chaves estrangeiras
+e restrições para garantir a integridade dos registros.
 
-O modelo de persistência utiliza o atributo senha_hash.
+A API também realiza a validação dos dados recebidos
+e das regras de negócio, evitando situações como
+pedidos inválidos e estoque negativo.
 
-As senhas não são armazenadas em texto puro.
+## 4. Auditoria
 
-Durante a autenticação, a senha informada é verificada
-em relação ao hash armazenado.
+Foi implementada uma tabela de auditoria para registrar
+as operações previstas no sistema.
 
-O hash de senha é um mecanismo de proteção unidirecional,
-não devendo ser confundido com criptografia reversível.
+Os registros permitem identificar:
 
-## 6. Controle de acesso
+- O usuário responsável pela operação.
+- A ação realizada.
+- A entidade e o registro relacionados.
+- A data e o horário da operação.
+- Informações complementares sobre a ação.
 
-O sistema utiliza controle de acesso baseado em perfis,
-conhecido como Role-Based Access Control (RBAC).
-
-### 6.1. Perfil ADMIN
-
-O administrador possui acesso às operações comuns do sistema
-e às funcionalidades administrativas protegidas.
-
-Entre suas permissões estão:
-
-- Cadastro de produtos.
-- Registro de entradas de estoque.
-- Consulta de registros de auditoria.
-- Cadastro e consulta de clientes.
-- Criação e consulta de pedidos.
-- Registro de pagamentos simulados.
-- Consulta de estoque e movimentações.
-
-### 6.2. Perfil OPERADOR
-
-O operador possui acesso às funcionalidades operacionais
-autorizadas.
-
-Entre suas permissões estão:
-
-- Cadastro e consulta de clientes.
-- Consulta de produtos.
-- Consulta de categorias e unidades.
-- Consulta de estoque e movimentações.
-- Criação e consulta de pedidos.
-- Registro de pagamentos simulados.
-
-O operador não possui autorização para executar as
-funcionalidades exclusivas do administrador.
-
-### 6.3. Respostas de segurança
-
-| Código HTTP | Significado |
-|---|---|
-| 401 | Falha de autenticação |
-| 403 | Permissão insuficiente |
-| 404 | Recurso não encontrado |
-| 409 | Conflito ou violação de regra de negócio |
-| 422 | Dados da requisição inválidos |
-| 500 | Erro interno do servidor |
-
-As respostas de erro são padronizadas.
-
-Erros internos não devem expor informações sensíveis
-sobre a infraestrutura do sistema.
-
-## 7. Proteção das configurações
-
-As informações sensíveis de configuração são mantidas
-em variáveis de ambiente.
-
-Entre elas estão:
-
-- Credenciais de acesso ao PostgreSQL.
-- Senha do banco de dados.
-- Chave secreta utilizada na assinatura dos tokens JWT.
-
-O arquivo .env é excluído do versionamento por meio
-do arquivo .gitignore.
-
-O arquivo .env.example apresenta a estrutura necessária
-para configuração do ambiente, sem disponibilizar as
-credenciais reais utilizadas localmente.
-
-As credenciais reais não devem ser compartilhadas
-em repositórios públicos, documentos acadêmicos,
-capturas de tela ou coleções de testes.
-
-## 8. Segurança e integridade do banco de dados
-
-O sistema utiliza PostgreSQL e SQLAlchemy para persistência
-e manipulação dos registros.
-
-São utilizados mecanismos como:
-
-- Chaves primárias.
-- Chaves estrangeiras.
-- Restrições de unicidade.
-- Restrições de integridade.
-- Validação de campos obrigatórios.
-- Validação das quantidades de estoque.
-- Controle transacional.
-- Bloqueio de registros em operações de pagamento.
-
-As operações realizadas por meio do ORM contribuem para
-a redução do risco de injeção de SQL quando utilizadas
-corretamente.
-
-As entradas recebidas pela API são validadas utilizando
-os recursos do FastAPI e do Pydantic.
-
-Esses mecanismos não substituem uma avaliação completa
-de segurança da aplicação.
-
-## 9. Auditoria e rastreabilidade
-
-O sistema possui uma estrutura de auditoria destinada
-ao registro das operações implementadas para essa finalidade.
-
-A entidade Auditoria contém os seguintes atributos:
-
-| Atributo | Finalidade |
-|---|---|
-| auditoria_id | Identificar o registro de auditoria |
-| usuario_id | Identificar o usuário responsável |
-| acao | Identificar a operação realizada |
-| entidade | Identificar a entidade relacionada |
-| registro_id | Identificar o registro relacionado |
-| data_hora | Registrar a data e o horário |
-| detalhes | Armazenar informações complementares |
-
-A consulta aos registros de auditoria é restrita
+A consulta desses registros é permitida somente
 ao perfil ADMIN.
 
-A auditoria contribui para:
-
-- Identificação das operações realizadas.
-- Rastreabilidade das alterações.
-- Investigação de inconsistências.
-- Responsabilização dos usuários.
-- Apoio à identificação de incidentes.
-
-Os registros de auditoria também podem conter dados
-pessoais e devem receber proteção adequada.
-
-Recomenda-se evitar o armazenamento de senhas, tokens,
-credenciais e dados pessoais desnecessários nos detalhes
+A auditoria auxilia na identificação de alterações,
+na investigação de inconsistências e na rastreabilidade
 das operações.
 
-A implementação atual não constitui um sistema de
-auditoria imutável ou uma solução completa de
-monitoramento de segurança.
+## 5. Retenção e anonimização dos dados
 
-## 10. Direitos dos titulares
+Como proposta para uma futura utilização do sistema,
+os dados pessoais deverão ser mantidos somente pelo
+tempo necessário para atender às suas finalidades
+e às obrigações legais aplicáveis.
 
-Conforme o artigo 18 da LGPD, os titulares possuem
-direitos relacionados ao tratamento de seus dados pessoais.
-
-Entre esses direitos estão:
-
-- Confirmação da existência de tratamento.
-- Acesso aos dados pessoais.
-- Correção de dados incompletos, inexatos ou desatualizados.
-- Anonimização, bloqueio ou eliminação de dados
-  desnecessários, excessivos ou tratados irregularmente.
-- Portabilidade, observadas as condições legais.
-- Informação sobre o compartilhamento de dados.
-- Revogação do consentimento, quando aplicável.
-- Eliminação dos dados tratados com consentimento,
-  observadas as hipóteses legais de conservação.
-
-Para uma futura implantação comercial, recomenda-se
-a disponibilização de um canal de atendimento aos titulares.
-
-O atendimento deverá incluir:
-
-1. Recebimento da solicitação.
-2. Verificação da identidade do solicitante.
-3. Identificação dos dados relacionados.
-4. Análise da solicitação e das obrigações legais.
-5. Execução das medidas cabíveis.
-6. Registro do atendimento.
-7. Comunicação do resultado ao titular.
-
-O projeto atual não possui um módulo automatizado
-para atendimento integral dos direitos dos titulares.
-
-## 11. Política proposta de retenção de dados
-
-Os dados pessoais deverão ser mantidos somente pelo
-período necessário ao cumprimento das finalidades
-do tratamento e das obrigações legais aplicáveis.
-
-A política abaixo representa uma proposta acadêmica,
-sujeita à validação jurídica e operacional antes
-da utilização em produção.
-
-| Categoria | Retenção proposta | Destinação |
-|---|---|---|
-| Cadastro de clientes | Durante o relacionamento ativo, com revisão após 24 meses de inatividade | Eliminação ou anonimização, quando permitida |
-| Cadastro de usuários | Durante o vínculo profissional, com revisão após seu encerramento | Desativação e posterior eliminação ou anonimização |
-| Pedidos e pagamentos | Conforme as obrigações legais e necessidades contratuais aplicáveis | Eliminação ou anonimização após o prazo necessário |
-| Registros de auditoria | 12 meses, salvo necessidade justificada de conservação adicional | Eliminação segura ou anonimização |
-| Cópias de segurança | Ciclo proposto de 30 dias | Substituição e descarte seguro |
-
-Os prazos de 24 meses, 12 meses e 30 dias são sugestões
-de política interna, não prazos obrigatórios definidos
-genericamente pela LGPD.
-
-A conservação adicional poderá ocorrer nas hipóteses
-previstas no artigo 16 da LGPD e em outras situações
-devidamente fundamentadas pela legislação aplicável.
-
-A implementação atual não possui rotinas automáticas
-de retenção, expiração ou descarte de dados pessoais.
-
-## 12. Política proposta de anonimização
-
-A anonimização tem como objetivo impedir a associação
-dos dados a uma pessoa natural identificada ou identificável,
-considerando os meios técnicos razoáveis e disponíveis.
-
-Para uma futura implementação, propõe-se:
-
-1. Identificar os registros elegíveis.
-2. Verificar a existência de obrigações legais de conservação.
-3. Remover ou transformar identificadores pessoais.
-4. Avaliar identificadores indiretos e vínculos entre tabelas.
-5. Preservar somente informações necessárias para
-   finalidades legítimas.
-6. Avaliar o risco de reidentificação.
-7. Registrar a execução do procedimento.
-
-### 12.1. Exemplo conceitual
-
-| Campo | Antes | Depois |
-|---|---|---|
-| Nome | Cliente Exemplo | Cliente anonimizado |
-| E-mail | cliente@example.com | Identificador substituto |
-| Telefone | Telefone fictício | Informação removida ou substituída |
-| Histórico comercial | Pedidos associados ao cliente | Informações comerciais sem identificação pessoal, quando possível |
-
-O exemplo utiliza informações fictícias.
-
-A substituição isolada de nome, e-mail e telefone
-não garante anonimização efetiva.
-
-Caso permaneçam identificadores ou vínculos capazes
-de permitir a identificação do titular, o procedimento
-deverá ser considerado pseudonimização ou
-desidentificação parcial.
-
-A implementação deverá respeitar as restrições
-de integridade referencial do banco de dados.
-
-A anonimização efetiva deverá considerar também os
-registros de auditoria, históricos, cópias de segurança
-e demais informações relacionadas.
-
-O sistema atual não possui uma rotina automatizada
-de anonimização.
-
-## 13. Gestão de incidentes de segurança
-
-Para uma futura implantação em produção, recomenda-se
-a elaboração de um plano de resposta a incidentes.
-
-O procedimento deverá contemplar:
-
-1. Identificação do incidente.
-2. Avaliação dos dados e sistemas afetados.
-3. Contenção do incidente.
-4. Preservação das evidências.
-5. Correção da vulnerabilidade.
-6. Recuperação dos serviços.
-7. Avaliação dos riscos aos titulares.
-8. Comunicação à ANPD e aos titulares, quando exigida.
-9. Documentação das medidas adotadas.
-
-A comunicação de incidentes deverá observar o artigo 48
-da LGPD e a regulamentação aplicável da Autoridade
-Nacional de Proteção de Dados.
-
-## 14. Medidas implementadas e recomendações
-
-| Medida | Situação |
+| Informação | Política proposta |
 |---|---|
-| Autenticação JWT | Implementada |
-| Expiração de tokens | Implementada |
-| Hash de senhas | Implementada |
-| Controle de acesso por perfil | Implementada |
-| Validação de entradas | Implementada |
-| Restrições de integridade do banco | Implementada |
-| Proteção de credenciais por variáveis de ambiente | Implementada |
-| Exclusão do arquivo .env do Git | Implementada |
-| Registro de auditoria | Implementada |
-| Padronização de erros | Implementada |
-| Pagamento sem dados financeiros reais | Implementada |
-| HTTPS obrigatório em produção | Recomendação |
-| Limitação de tentativas de autenticação | Recomendação |
-| Autenticação multifator | Recomendação |
-| Rotação de chaves e credenciais | Recomendação |
-| Backups automatizados e protegidos | Recomendação |
-| Criptografia de dados em repouso | Recomendação |
-| Monitoramento de incidentes | Recomendação |
-| Política automatizada de retenção | Recomendação |
-| Anonimização automatizada | Recomendação |
-| Canal de atendimento aos titulares | Recomendação |
-| Controle de acesso por unidade | Recomendação |
-| Testes especializados de segurança | Recomendação |
+| Dados de clientes | Revisão após 24 meses de inatividade |
+| Dados de usuários | Revisão após o encerramento do vínculo profissional |
+| Pedidos e pagamentos | Conservação conforme as obrigações legais aplicáveis |
+| Registros de auditoria | Retenção de 12 meses, salvo necessidade justificada |
+| Backups | Ciclo de retenção de 30 dias |
 
-## 15. Validação dos mecanismos implementados
+Os prazos apresentados são sugestões para o projeto,
+e não prazos obrigatórios estabelecidos pela LGPD.
 
-O projeto possui uma suíte de 90 testes automatizados
-executados com pytest.
+Quando os dados não forem mais necessários e não
+houver obrigação de conservação, poderá ser realizada
+sua exclusão ou anonimização.
 
-Entre os cenários testados estão:
+Uma possibilidade seria remover ou substituir informações
+como nome, e-mail e telefone, preservando os dados
+comerciais necessários para fins estatísticos.
 
-- Autenticação válida e inválida.
-- Verificação de tokens.
-- Controle de acesso por perfil.
-- Requisições sem autenticação.
-- Restrições de acesso à auditoria.
-- Validação das regras de negócio.
-- Validação dos canais de pedido.
-- Padronização das respostas de erro.
+Entretanto, também seria necessário avaliar os vínculos
+entre os registros para impedir a identificação indireta
+do cliente. A simples substituição dos dados cadastrais
+não garante uma anonimização efetiva.
 
-Também foram executados testes de integração com a API
-utilizando o Postman.
+Essas medidas são propostas de melhoria e ainda não
+possuem implementação automatizada no sistema.
 
-Resultados registrados:
+## 6. Limitações e melhorias futuras
 
-- 90 testes automatizados aprovados.
-- 10 cenários executados no Postman.
-- 16 verificações aprovadas no Postman.
-- Nenhuma falha registrada nessas execuções.
+Por se tratar de um projeto acadêmico, algumas medidas
+poderão ser implementadas em versões futuras:
 
-Os resultados demonstram o funcionamento dos cenários
-testados, mas não constituem uma auditoria completa
-de segurança ou certificação de conformidade com a LGPD.
+- Utilização de HTTPS em ambiente de produção.
+- Limitação de tentativas de login.
+- Realização de backups periódicos e protegidos.
+- Automatização da retenção e anonimização dos dados.
+- Restrição de acesso aos registros por unidade.
+- Monitoramento de incidentes de segurança.
+- Canal de atendimento para solicitações dos titulares,
+  como acesso, correção e exclusão de dados, conforme
+  as condições previstas na LGPD.
 
-## 16. Limitações do projeto
+Os mecanismos de autenticação, controle de acesso
+e regras de negócio foram verificados por meio dos
+testes automatizados e dos testes realizados no Postman.
 
-O sistema foi desenvolvido para fins acadêmicos.
+As medidas implementadas contribuem para a segurança
+do sistema, mas não garantem, isoladamente, sua
+conformidade integral com a LGPD.
 
-As principais limitações relacionadas à segurança
-e à proteção de dados são:
-
-- Ausência de integração financeira real.
-- Ausência de rotinas automatizadas de anonimização.
-- Ausência de rotinas automatizadas de retenção de dados.
-- Ausência de módulo específico de atendimento aos titulares.
-- Ausência de restrição de acesso aos registros por unidade.
-- Ausência de comprovação de infraestrutura de produção
-  com HTTPS, backups protegidos e monitoramento contínuo.
-- Ausência de auditoria externa de segurança e conformidade.
-
-Essas limitações deverão ser consideradas antes de uma
-eventual implantação comercial.
-
-## 17. Conclusão
-
-O sistema Raízes do Nordeste incorpora mecanismos
-de segurança relacionados à autenticação, autorização,
-proteção de credenciais, integridade dos dados
-e rastreabilidade das operações.
-
-A utilização de JWT, hash de senhas, controle de acesso
-por perfil, validação de entradas e auditoria contribui
-para a proteção das informações tratadas pelo sistema.
-
-As políticas propostas de retenção, anonimização e
-atendimento aos titulares complementam a documentação
-acadêmica e estabelecem diretrizes para futuras evoluções.
-
-A conformidade integral com a LGPD depende não somente
-de recursos tecnológicos, mas também de procedimentos
-organizacionais, jurídicos e administrativos.
-
-## 18. Referências
+## 7. Referências
 
 BRASIL. Lei nº 13.709, de 14 de agosto de 2018.
 Lei Geral de Proteção de Dados Pessoais (LGPD).
@@ -511,34 +182,12 @@ AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS (ANPD).
 Disponível em:
 https://www.gov.br/anpd/pt-br
 
-OWASP FOUNDATION. OWASP Top Ten.
-
-Disponível em:
-https://owasp.org/www-project-top-ten/
-
 FASTAPI. Documentação oficial.
 
 Disponível em:
 https://fastapi.tiangolo.com/
 
-SQLALCHEMY. Documentação oficial.
+OWASP FOUNDATION. OWASP Top Ten.
 
 Disponível em:
-https://docs.sqlalchemy.org/
-
-POSTGRESQL. Documentação oficial.
-
-Disponível em:
-https://www.postgresql.org/docs/
-
----
-
-Projeto: Raízes do Nordeste
-
-Documento: Segurança da Informação e LGPD
-
-Versão: 1.0
-
-Ano: 2026
-
-Finalidade: documentação acadêmica do projeto de back-end.
+https://owasp.org/www-project-top-ten/
